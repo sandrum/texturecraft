@@ -661,3 +661,25 @@ fn opening_import_resources_replaces_project_configuration() {
     assert!(is_open(&h));
     assert!(h.query_all_by_role_and_label(egui::accesskit::Role::Dialog, "Project Configuration").next().is_none());
 }
+
+/// Whether the last frame painted a see-through fill over the whole window, the backdrop a modal dialog dims the app with
+fn dims_the_window(h: &Harness<'_, TextureCraftApp>) -> bool {
+    fn veils(shape: &egui::Shape, screen: egui::Rect) -> bool {
+        match shape {
+            egui::Shape::Vec(inner) => inner.iter().any(|shape| veils(shape, screen)),
+            egui::Shape::Rect(rect) => rect.rect.contains_rect(screen) && (1..u8::MAX).contains(&rect.fill.a()),
+            _ => false,
+        }
+    }
+    let screen = h.ctx.content_rect();
+    h.output().shapes.iter().any(|clipped| veils(&clipped.shape, screen))
+}
+
+#[test]
+fn the_dialog_dims_the_app_behind_it() {
+    let mut h = app();
+    assert!(!dims_the_window(&h), "nothing dims the app before the dialog opens");
+    invoke(&mut h);
+    assert!(is_open(&h));
+    assert!(dims_the_window(&h), "the app behind Import Resources is dimmed, as behind New Project");
+}

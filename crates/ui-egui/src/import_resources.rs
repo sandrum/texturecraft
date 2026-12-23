@@ -233,9 +233,9 @@ pub(crate) fn show(app: &mut TextureCraftApp, ui: &mut egui::Ui) {
         ];
         let source = keyed(&visible, |id: &u64| *id);
 
+        // Modal, with the backdrop that dims the app behind it, as File > New Project is
         let shown = Dialog::new(tr("Import Resources"))
             .opened(Bind::bound(&mut open))
-            .modeless()
             .resizable(true)
             .close_on_enter(true)
             .buttons([

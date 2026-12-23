@@ -158,10 +158,13 @@ pub fn load(app: &mut TextureCraftApp, name: &str, bytes: Vec<u8>) {
 }
 
 /// What the window's file drop takes. Project Configuration holds the window while it is open: only images
-/// reach through it, to the Import Resources queue behind it. Otherwise the window takes any file.
+/// reach through it, to the Import Resources queue behind it. Otherwise the window takes any file, Import Resources'
+/// modal included, whose queue a drop adds to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct DropPolicy {
     held: bool,
+    /// Import Resources is open: a modal the window's drop reaches through.
+    importing: bool,
 }
 
 impl DropPolicy {
@@ -175,13 +178,13 @@ impl DropPolicy {
             let _ = app;
             false
         };
-        DropPolicy { held }
+        DropPolicy { held, importing: app.ui.windows.import_resources.is_some() }
     }
 
     /// Whether the window's drop target also takes files while a modal holds the window (desktop only: the
     /// browser has no Import Resources queue).
     pub(crate) fn under_modal(self) -> bool {
-        self.held && cfg!(not(target_arch = "wasm32"))
+        (self.held || self.importing) && cfg!(not(target_arch = "wasm32"))
     }
 
     /// Whether the window takes `file` under this policy.
