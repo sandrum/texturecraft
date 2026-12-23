@@ -661,3 +661,21 @@ fn opening_import_resources_replaces_project_configuration() {
     assert!(is_open(&h));
     assert!(h.query_all_by_role_and_label(egui::accesskit::Role::Dialog, "Project Configuration").next().is_none());
 }
+
+/// Whether `text` is painted as text somewhere outside `except`
+fn paints_text_outside(h: &Harness<'_, TextureCraftApp>, text: &str, except: egui::Rect) -> bool {
+    h.output().shapes.iter().any(|clipped| match &clipped.shape {
+        egui::Shape::Text(shape) => shape.galley.text() == text && !except.contains_rect(shape.visual_bounding_rect()),
+        _ => false,
+    })
+}
+
+#[test]
+fn the_destination_drop_down_shows_its_label_beside_it() {
+    let mut h = app();
+    invoke(&mut h);
+    assert!(is_open(&h));
+
+    let select = h.get_by_role_and_label(Role::ComboBox, "Destination").rect();
+    assert!(paints_text_outside(&h, "Destination", select), "Destination is printed beside its drop-down, not only its hidden name");
+}
