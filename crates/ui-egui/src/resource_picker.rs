@@ -79,10 +79,11 @@ struct PickerRows<'t, K> {
 }
 
 impl<K: MemoProps> MemoProps for PickerRows<'_, K> {
-    // The thumbnail store is one per app and is not an input of the rows
+    // The thumbnail store is one per app and is not an input of the rows; the glyph side is, for the tiles it paints
     fn key(&self, key: &mut MemoKey) {
         self.rows.key(key);
         self.pictures.key(key);
+        key.write_u32(self.glyph.to_bits());
     }
 }
 
