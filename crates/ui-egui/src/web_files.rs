@@ -163,7 +163,7 @@ pub fn load(app: &mut TextureCraftApp, name: &str, bytes: Vec<u8>) {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct DropPolicy {
     held: bool,
-    /// Import Resources is open: a modal the window's drop reaches through.
+    /// Import Resources shows: a modal the window's drop reaches through. Not while it waits behind a form.
     importing: bool,
 }
 
@@ -178,7 +178,8 @@ impl DropPolicy {
             let _ = app;
             false
         };
-        DropPolicy { held, importing: app.ui.windows.import_resources.is_some() }
+        let importing = app.ui.windows.import_resources.is_some() && !crate::import_resources::waits_behind_a_form(app);
+        DropPolicy { held, importing }
     }
 
     /// Whether the window's drop target also takes files while a modal holds the window (desktop only: the
