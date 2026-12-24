@@ -665,7 +665,11 @@ fn opening_import_resources_replaces_project_configuration() {
 /// Whether `text` is painted as text somewhere outside `except`
 fn paints_text_outside(h: &Harness<'_, TextureCraftApp>, text: &str, except: egui::Rect) -> bool {
     h.output().shapes.iter().any(|clipped| match &clipped.shape {
-        egui::Shape::Text(shape) => shape.galley.text() == text && !except.contains_rect(shape.visual_bounding_rect()),
+        egui::Shape::Text(shape) => {
+            let bounds = shape.visual_bounding_rect();
+            // Shown: inside the clip it paints in, not cut away by it
+            shape.galley.text() == text && !except.contains_rect(bounds) && clipped.clip_rect.contains_rect(bounds)
+        }
         _ => false,
     })
 }
