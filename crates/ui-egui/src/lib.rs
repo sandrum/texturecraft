@@ -1732,14 +1732,18 @@ impl eframe::App for TextureCraftApp {
 
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         self.ui.tool_settings = texturecraft_engine::ToolSettings::of(&self.session.tool);
-        // The page's level is this run's: the saved settings keep the user's own until they pick one
+        // The page's level is this run's: the saved settings keep the user's own until they pick one. Another level on
+        // screen is a pick (one made since the last frame too), so it is theirs and saved.
         match self.page_brightness {
-            Some((shown, saved)) => {
+            Some((shown, saved)) if self.ui.prefs.brightness == shown => {
                 self.ui.prefs.brightness = saved;
                 self.ui_store.save(&self.ui, storage);
                 self.ui.prefs.brightness = shown;
             }
-            None => self.ui_store.save(&self.ui, storage),
+            _ => {
+                self.page_brightness = None;
+                self.ui_store.save(&self.ui, storage);
+            }
         }
         self.report_ui_storage_warning();
         export_templates::save_library(self, storage);

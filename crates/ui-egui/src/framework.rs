@@ -139,6 +139,13 @@ impl TextureCraftApp {
         self.page_brightness = (level != saved).then_some((level, saved));
     }
 
+    /// Shows `level`, which the user picked (the Brightness menu, or `ui.set` with `prefs.brightness`): it is theirs
+    /// and saved, even when it is the level the page set.
+    pub(crate) fn pick_brightness(&mut self, level: crate::theme::Brightness) {
+        self.ui.prefs.brightness = level;
+        self.page_brightness = None;
+    }
+
     /// The root values and commands of this frame. The commands `output` fired join `fired`, which `menus::run_fired`
     /// runs this frame; the shortcut overrides follow the stored shortcuts.
     pub(crate) fn frame_input(&mut self, ctx: &egui::Context, output: FrameOutput, scale: f32) -> FrameInput {
@@ -148,10 +155,6 @@ impl TextureCraftApp {
         self.bindings.sync(&self.ui.keymap, craft::keymap::egui::platform(ctx));
         crate::menus::sync(self, ctx);
 
-        // A level the user picked since the page set one is theirs, and saved
-        if self.page_brightness.is_some_and(|(shown, _)| shown != self.ui.prefs.brightness) {
-            self.page_brightness = None;
-        }
         let (theme, mode) = self.ui.prefs.brightness.theme();
         let mut root = RootEnv::new().theme(theme).mode(mode).scale(Scale::new(scale)).accents(Some(self.ui.prefs.accent.seeds()));
 

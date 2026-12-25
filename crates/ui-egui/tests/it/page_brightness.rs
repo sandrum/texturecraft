@@ -62,8 +62,19 @@ fn the_page_brightness_shows_for_the_run_and_the_saved_level_stays_the_users_unt
     assert_eq!(saved_level(&mut harness), own, "the saved settings keep the user's own level");
     assert_eq!(harness.state().ui.prefs.brightness, Brightness::Light, "saving leaves the page's level on screen");
 
-    // The user picks a level, as Settings and the Brightness menu do
+    // A level set without the pick (a control that writes the setting itself), saved before another frame runs, is the
+    // user's
+    let context = harness.ctx.clone();
+    let pick = |harness: &mut Harness<'_, TextureCraftApp>, level: &str| {
+        let reply = texturecraft_ui_egui::control::handle(harness.state_mut(), &context, "ui.set", &serde_json::json!({"prefs": {"brightness": level}}));
+        assert_eq!(reply["ok"], true, "ui.set takes the brightness: {reply}");
+    };
     harness.state_mut().ui.prefs.brightness = Brightness::Dark;
-    harness.run_steps(1);
-    assert_eq!(saved_level(&mut harness), Brightness::Dark, "a level the user picks is saved");
+    assert_eq!(saved_level(&mut harness), Brightness::Dark, "a level the user picks is saved, before the next frame too");
+    assert_eq!(harness.state().ui.prefs.brightness, Brightness::Dark, "the pick stays on screen");
+
+    // Picking the level the page set, through the command channel, makes it the user's too
+    harness.state_mut().use_page_brightness(Brightness::Light);
+    pick(&mut harness, "light");
+    assert_eq!(saved_level(&mut harness), Brightness::Light, "the page's level, picked by the user, is saved");
 }
