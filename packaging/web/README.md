@@ -103,6 +103,11 @@ Local test: `python3 -m http.server 8765` inside the folder, then open http://lo
   `allow-same-origin` there's no storage. Without `allow-downloads`, Save and Export (browser
   downloads) are blocked.
 - Don't send `X-Frame-Options: DENY` or a `frame-ancestors` CSP that excludes the embedding page.
+- **Light or dark:** add `?brightness=` to the iframe `src` to start in one of the levels of
+  Settings › Interface › Brightness: `light`, `mediumLight`, `mediumDark` or `dark`
+  (`src="https://example.com/texturecraft/?brightness=light"`). It applies to that run only: the user's own
+  saved level stays as it was unless they pick one. Another value is ignored, with a warning in the browser
+  console. The page can't change the level while the app is open yet (#1447).
 
 ## Renderer selection and fallback flags
 

@@ -131,6 +131,14 @@ impl TextureCraftApp {
         embed::before_input(ctx, |output| self.frame_input(ctx, output, scale));
     }
 
+    /// Starts in `level`, the embedding page's choice (the web build's `?brightness=`), for this run: Settings shows it,
+    /// and the saved settings keep the user's own level until they pick one.
+    pub fn use_page_brightness(&mut self, level: crate::theme::Brightness) {
+        let saved = self.page_brightness.map_or(self.ui.prefs.brightness, |(_, saved)| saved);
+        self.ui.prefs.brightness = level;
+        self.page_brightness = (level != saved).then_some((level, saved));
+    }
+
     /// The root values and commands of this frame. The commands `output` fired join `fired`, which `menus::run_fired`
     /// runs this frame; the shortcut overrides follow the stored shortcuts.
     pub(crate) fn frame_input(&mut self, ctx: &egui::Context, output: FrameOutput, scale: f32) -> FrameInput {
@@ -140,6 +148,10 @@ impl TextureCraftApp {
         self.bindings.sync(&self.ui.keymap, craft::keymap::egui::platform(ctx));
         crate::menus::sync(self, ctx);
 
+        // A level the user picked since the page set one is theirs, and saved
+        if self.page_brightness.is_some_and(|(shown, _)| shown != self.ui.prefs.brightness) {
+            self.page_brightness = None;
+        }
         let (theme, mode) = self.ui.prefs.brightness.theme();
         let mut root = RootEnv::new().theme(theme).mode(mode).scale(Scale::new(scale)).accents(Some(self.ui.prefs.accent.seeds()));
 
