@@ -107,8 +107,8 @@ Local test: `python3 -m http.server 8765` inside the folder, then open http://lo
   brightness levels: `light`, `mediumLight`, `mediumDark` or `dark`
   (`src="https://example.com/texturecraft/?brightness=light"`). It applies to that run only and isn't
   saved, so the level saved in the browser stays as it was. Another value is ignored, with a warning in the
-  browser console. The web build has no Brightness control of its own, and the embedding page can't send
-  it a new level while it runs yet (#1447).
+  browser console. The web build has no Brightness control of its own, and there's no host message yet
+  that sets a run-only level while the app is open, the way `?brightness=` does at start (#1447).
 - **Picking a saved level:** a `ui.set` request with `prefs.brightness` changes the level while the app
   runs, and saves it as the user's choice. The command API, `window.texturecraft`, is on the app's own
   window inside the iframe: a same-origin parent reaches it as `iframe.contentWindow.texturecraft`, and a
