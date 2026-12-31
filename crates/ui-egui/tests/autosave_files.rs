@@ -61,7 +61,11 @@ fn two_projects_of_one_name_keep_two_autosave_copies() {
 
     // A frame can start one more autosave after the last copy lands, and its worker outlives the app. Every save holds
     // the save reservation until its file is written, so taking it waits for that worker
-    drop(RamReservation::for_save().unwrap());
+    let started = Instant::now();
+    while RamReservation::try_for_save().is_none() {
+        assert!(started.elapsed() < WRITE_TIMEOUT, "the last autosave still holds the save reservation, in {}", folder.display());
+        std::thread::sleep(Duration::from_millis(20));
+    }
 
     // Each copy opens as the project that wrote it
     let mut layers: Vec<usize> =
