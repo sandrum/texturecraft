@@ -1102,7 +1102,8 @@ mod tests {
         let ctx = egui::Context::default();
         let mut app = app();
         let library = tempfile::tempdir().unwrap();
-        app.session.brush_presets.dir = Some(library.path().to_path_buf());
+        // The app loaded the person's own presets: replace them with the empty temporary library
+        assert!(app.session.load_brush_presets(library.path().to_path_buf()).is_empty());
         let run = |app: &mut TextureCraftApp, id: &str, params: Value, confined: bool| {
             let (request, _reply) = ControlRequest::new("command.run", json!({"id": id, "params": params}));
             immediate(dispatch(app, &ctx, &request, &Scope::Control { confined }))
